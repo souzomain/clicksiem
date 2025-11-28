@@ -1,0 +1,84 @@
+services:
+  house-01:
+    image: clickhouse/clickhouse-server:latest
+    container_name: house-01
+    hostname: house-01
+    user: "101:101"
+    volumes:
+      - ${PWD}/data/house/01/config.xml:/etc/clickhouse-server/config.d/config.xml
+      - ${PWD}/data/users.xml:/etc/clickhouse-server/users.d/users.xml
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    networks:
+      - cluster_2s_1r
+    depends_on:
+      - house-keeper-01
+      - house-keeper-02
+      - house-keeper-03
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+  house-02:
+    image: clickhouse/clickhouse-server:latest
+    user: "101:101"
+    container_name: house-02
+    hostname: house-02
+    volumes:
+      - ${PWD}/data/house/02/config.xml:/etc/clickhouse-server/config.d/config.xml
+      - ${PWD}/data/users.xml:/etc/clickhouse-server/users.d/users.xml
+    ports:
+      - "127.0.0.1:8124:8123"
+      - "127.0.0.1:9001:9000"
+    depends_on:
+      - house-keeper-01
+      - house-keeper-02
+      - house-keeper-03
+    networks:
+      - cluster_2s_1r
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+  house-keeper-01:
+    image: clickhouse/clickhouse-keeper:latest-alpine
+    user: "101:101"
+    container_name: house-keeper-01
+    hostname: house-keeper-01
+    networks:
+      - cluster_2s_1r
+    volumes:
+      - ${PWD}/data/keeper/01/keeper_config.xml:/etc/clickhouse-keeper/keeper_config.xml
+    ports:
+      - "127.0.0.1:9181:9181"
+
+  house-keeper-02:
+    image: clickhouse/clickhouse-keeper:latest-alpine
+    user: "101:101"
+    container_name: house-keeper-02
+    hostname: house-keeper-02
+    networks:
+      - cluster_2s_1r
+    volumes:
+      - ${PWD}/data/keeper/02/keeper_config.xml:/etc/clickhouse-keeper/keeper_config.xml
+    ports:
+      - "127.0.0.1:9182:9181"
+
+  house-keeper-03:
+    image: clickhouse/clickhouse-keeper:latest-alpine
+    user: "101:101"
+    container_name: house-keeper-03
+    hostname: house-keeper-03
+    networks:
+      - cluster_2s_1r
+    volumes:
+      - ${PWD}/data/keeper/03/keeper_config.xml:/etc/clickhouse-keeper/keeper_config.xml
+    ports:
+      - "127.0.0.1:9183:9181"
+
+networks:
+  cluster_2s_1r:
+    driver: bridge
